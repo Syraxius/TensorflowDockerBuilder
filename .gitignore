@@ -1,0 +1,35 @@
+AGENTS.md
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.python-version
+.venv/
+venv/
+env/
+
+# Local builder state
+.tf5090-build.json
+.codex
+
+# Build outputs
+dist/
+logs/
+*.whl
+*.egg-info/
+build/
+
+# TensorFlow/Bazel scratch data
+tensorflow/
+bazel-*
+.bazelrc.user
+
+# Docker/editor/OS noise
+.docker-build/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

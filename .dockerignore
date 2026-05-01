@@ -1,0 +1,8 @@
+.git
+dist
+logs
+*.whl
+__pycache__
+.tf5090-build.json
+.venv
+venv
