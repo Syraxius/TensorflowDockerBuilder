@@ -27,7 +27,14 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,id=apt-lists \
       curl \
       git \
       gnupg \
+      libbz2-dev \
+      libffi-dev \
+      liblzma-dev \
+      libreadline-dev \
+      libsqlite3-dev \
+      libssl-dev \
       lsb-release \
+      make \
       patchelf \
       pkg-config \
       python3 \

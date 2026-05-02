@@ -28,6 +28,13 @@ DEFAULT_TF_COMMIT = "a481b10260dfdf833a1b16007eead49c1d7febf3"
 PYTHON_DISTRIBUTIONS = {
     "ubuntu": "Ubuntu package CPython (recommended for Python 3.12)",
     "deadsnakes": "Deadsnakes PPA CPython (experimental for other versions)",
+    "source": "Source-built CPython from python.org (reliable for queued builds)",
+}
+
+CPYTHON_SOURCE_VERSIONS = {
+    "3.10": "3.10.19",
+    "3.11": "3.11.15",
+    "3.13": "3.13.9",
 }
 
 
@@ -349,6 +356,15 @@ def validate_config(config: BuildConfig) -> None:
             + ", ".join(PYTHON_DISTRIBUTIONS)
         )
 
+    if (
+        config.python_distribution == "source"
+        and config.python_version not in CPYTHON_SOURCE_VERSIONS
+    ):
+        raise ValueError(
+            "source Python distribution requires one of "
+            + ", ".join(sorted(CPYTHON_SOURCE_VERSIONS))
+        )
+
     if not re.fullmatch(r"\d+\.\d+", config.python_version):
         raise ValueError("Python version should look like 3.12")
 
@@ -579,7 +595,14 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,id=apt-lists \\
       curl \\
       git \\
       gnupg \\
+      libbz2-dev \\
+      libffi-dev \\
+      liblzma-dev \\
+      libreadline-dev \\
+      libsqlite3-dev \\
+      libssl-dev \\
       lsb-release \\
+      make \\
       patchelf \\
       pkg-config \\
       python3 \\
@@ -595,6 +618,31 @@ RUN --mount=target=/var/lib/apt/lists,type=cache,id=apt-lists \\
 
     if config.python_distribution == "ubuntu":
         return base_packages
+
+    if config.python_distribution == "source":
+        source_version = CPYTHON_SOURCE_VERSIONS[config.python_version]
+        return (
+            base_packages
+            + f"""
+
+# Build the selected CPython from source. This avoids relying on Launchpad's
+# add-apt-repository API during unattended multi-wheel queues.
+RUN --mount=target=/root/.cache/python-src,type=cache,id=python-src-cache \\
+    curl -fsSLO "https://www.python.org/ftp/python/{source_version}/Python-{source_version}.tgz" && \\
+    tar -xzf "Python-{source_version}.tgz" && \\
+    cd "Python-{source_version}" && \\
+    ./configure \\
+      --prefix=/opt/python/{config.python_version} \\
+      --enable-shared \\
+      --with-ensurepip=install && \\
+    make -j"$(nproc)" && \\
+    make install && \\
+    echo "/opt/python/{config.python_version}/lib" > /etc/ld.so.conf.d/python-{config.python_version}.conf && \\
+    ldconfig && \\
+    /opt/python/{config.python_version}/bin/python{config.python_version} -m pip install --upgrade pip setuptools wheel && \\
+    cd /workspace && \\
+    rm -rf "Python-{source_version}" Python-{source_version}.tgz"""
+        )
 
     return (
         base_packages
@@ -642,6 +690,12 @@ test:v2 --build_tag_filters=-benchmark-test,-no_oss,-oss_excluded,-no_gpu,-v1onl
 
 
 def python_paths(config: BuildConfig) -> tuple[str, str]:
+    if config.python_distribution == "source":
+        return (
+            f"/opt/python/{config.python_version}/bin/python{config.python_version}",
+            f"/opt/python/{config.python_version}/lib/python{config.python_version}/site-packages",
+        )
+
     if config.python_distribution == "deadsnakes":
         return (
             f"/usr/bin/python{config.python_version}",

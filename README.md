@@ -1,7 +1,7 @@
 # TensorFlow RTX 5090 Wheel Builder
 
-Build an unofficial TensorFlow `v2.21.0` Python 3.12 wheel with native NVIDIA
-GeForce RTX 5090 support.
+Build an unofficial TensorFlow `v2.21.0` wheel with native NVIDIA GeForce RTX
+5090 support. The default build targets Python 3.12.
 
 The default build targets CUDA compute capability `sm_120` and also embeds
 `compute_120` PTX as a compatibility fallback. The final wheel is exported to
@@ -14,7 +14,7 @@ Default configuration:
 
 - TensorFlow ref: `v2.21.0`
 - TensorFlow commit pin: `a481b10260dfdf833a1b16007eead49c1d7febf3`
-- Python: `3.12`
+- Python: Ubuntu CPython `3.12`
 - CUDA image: `nvidia/cuda:12.8.1-cudnn-devel-ubuntu24.04`
 - Hermetic CUDA/cuDNN: `12.8.1` / `9.8.0`
 - CUDA architectures: `sm_120,compute_120`
@@ -56,7 +56,7 @@ Build the wheel:
 python3 main.py --build
 ```
 
-Successful builds write the wheel to:
+Successful default builds write the wheel to:
 
 ```text
 dist/tensorflow-2.21.0+selfbuild-cp312-cp312-linux_x86_64.whl
@@ -70,10 +70,25 @@ You can also run the interactive menu:
 python3 main.py
 ```
 
+## Python Versions
+
+The default build uses Ubuntu's packaged Python 3.12. For other Python ABIs,
+the interactive menu can switch the Python distribution to one of:
+
+- `ubuntu`: Ubuntu package CPython, recommended for the default Python 3.12
+  build
+- `deadsnakes`: Deadsnakes PPA CPython, useful for quick experiments
+- `source`: CPython built from python.org sources inside Docker
+
+The source-built path currently supports Python `3.10`, `3.11`, and `3.13`.
+It avoids relying on Launchpad during unattended build queues, at the cost of
+building CPython before TensorFlow. Wheel filenames and virtualenv commands
+will use the matching Python ABI tag, such as `cp311` or `cp313`.
+
 ## Installing
 
 Install with the CUDA extras so the required NVIDIA CUDA libraries are pulled
-in as pip packages:
+in as pip packages. For the default Python 3.12 wheel:
 
 ```sh
 python3.12 -m venv /tmp/tf-5090
@@ -140,7 +155,7 @@ release. For GitHub releases, keep the wheel filename and release notes clear
 about the target:
 
 - TensorFlow `v2.21.0`
-- Python `cp312`
+- Python ABI, for example `cp312` for the default build
 - Linux x86_64
 - CUDA 12.8 / cuDNN 9
 - RTX 5090 `sm_120`
@@ -155,5 +170,7 @@ If you publish multiple variants, use distinct local suffixes such as
   tens of gigabytes.
 - The generated wheel depends on NVIDIA CUDA pip packages when installed with
   `[and-cuda]`; it does not vendor those libraries directly.
+- Non-default Python builds should be installed and smoke-tested in a matching
+  Python environment.
 - Arbitrary TensorFlow tags may require matching changes to Python, CUDA,
   cuDNN, Bazel, or TensorFlow build flags.
