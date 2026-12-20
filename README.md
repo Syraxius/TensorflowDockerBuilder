@@ -1,5 +1,10 @@
 # Build TensorFlow 2.21 Wheels for NVIDIA GeForce RTX 5090
 
+[Download prebuilt TensorFlow 2.21.0 wheels](https://github.com/Syraxius/TensorflowDockerBuilder/releases/tag/v2.21.0-sm120-cuda128-py310-py313)
+for Linux x86_64 and NVIDIA GPUs with compute capability 12.0. Choose the wheel
+that matches your CPython version (3.10–3.13). The release notes include
+installation and GPU verification commands.
+
 Build an unofficial TensorFlow `v2.21.0` GPU wheel for the NVIDIA GeForce RTX 5090,
 RTX 50 Series, and other Blackwell workstation/consumer cards that use CUDA
 compute capability 12.0. The default output is a Python 3.12, Linux x86_64
